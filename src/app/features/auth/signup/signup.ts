@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
@@ -7,13 +7,14 @@ import { AuthService } from '../../../core/services/auth.service';
   selector: 'app-signup',
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './signup.html',
-  styleUrl: './signup.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Signup {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly formBuilder = inject(NonNullableFormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
+  private redirectTimer?: ReturnType<typeof setTimeout>;
 
   protected readonly form = this.formBuilder.group({
     username: ['', Validators.required],
@@ -23,8 +24,22 @@ export class Signup {
   protected readonly errorMessage = signal('');
   protected readonly successMessage = signal('');
   protected readonly isSubmitting = signal(false);
+  protected readonly showPassword = signal(false);
+  protected readonly showConfirmPassword = signal(false);
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.redirectTimer) {
+        clearTimeout(this.redirectTimer);
+      }
+    });
+  }
 
   protected async onSubmit(): Promise<void> {
+    if (this.isSubmitting()) {
+      return;
+    }
+
     this.errorMessage.set('');
     this.successMessage.set('');
 
@@ -46,16 +61,16 @@ export class Signup {
 
     this.isSubmitting.set(true);
     const result = await this.auth.signup(username, password);
-    this.isSubmitting.set(false);
 
     if (!result.ok) {
+      this.isSubmitting.set(false);
       this.errorMessage.set(result.error);
       return;
     }
 
     this.form.reset();
     this.successMessage.set('Signup successful! Redirecting to login...');
-    setTimeout(() => {
+    this.redirectTimer = setTimeout(() => {
       void this.router.navigate(['/login']);
     }, 2000);
   }

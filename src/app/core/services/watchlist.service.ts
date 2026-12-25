@@ -1,9 +1,8 @@
-import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Movie } from '../models/movie';
 import { AuthService } from './auth.service';
 
 const WATCHLISTS_STORAGE_KEY = 'moviepedia.watchlists.v1';
-const GUEST_KEY = '__guest__';
 
 type WatchlistMap = Record<string, Movie[]>;
 
@@ -43,36 +42,35 @@ export class WatchlistService {
   private readonly watchlists = signal<WatchlistMap>(readWatchlists());
 
   readonly movies = computed<Movie[]>(() => {
-    const key = this.currentUserKey();
-    return this.watchlists()[key] ?? [];
+    const username = this.auth.currentUser()?.username;
+    if (!username) {
+      return [];
+    }
+    return this.watchlists()[username] ?? [];
   });
 
-  constructor() {
-    // Move a guest's saved movies into their account as soon as they log in.
-    effect(() => {
-      const user = this.auth.currentUser();
-      if (user) {
-        untracked(() => this.mergeGuestInto(user.username));
-      }
-    });
-  }
-
   add(movie: Movie): void {
-    const key = this.currentUserKey();
+    const username = this.auth.currentUser()?.username;
+    if (!username) {
+      return;
+    }
     if (this.movies().some((existing) => existing.imdbID === movie.imdbID)) {
       return;
     }
     this.updateMap((map) => ({
       ...map,
-      [key]: [...(map[key] ?? []), movie],
+      [username]: [...(map[username] ?? []), movie],
     }));
   }
 
   remove(imdbID: string): void {
-    const key = this.currentUserKey();
+    const username = this.auth.currentUser()?.username;
+    if (!username) {
+      return;
+    }
     this.updateMap((map) => ({
       ...map,
-      [key]: (map[key] ?? []).filter((movie) => movie.imdbID !== imdbID),
+      [username]: (map[username] ?? []).filter((movie) => movie.imdbID !== imdbID),
     }));
   }
 
@@ -80,29 +78,6 @@ export class WatchlistService {
     this.updateMap((map) => {
       const next = { ...map };
       delete next[username];
-      return next;
-    });
-  }
-
-  private currentUserKey(): string {
-    return this.auth.currentUser()?.username ?? GUEST_KEY;
-  }
-
-  private mergeGuestInto(username: string): void {
-    const map = this.watchlists();
-    const guestMovies = map[GUEST_KEY] ?? [];
-    if (guestMovies.length === 0) {
-      return;
-    }
-
-    const existing = map[username] ?? [];
-    const existingIds = new Set(existing.map((movie) => movie.imdbID));
-    const merged = [...existing, ...guestMovies.filter((movie) => !existingIds.has(movie.imdbID))];
-
-    this.updateMap((current) => {
-      const next = { ...current };
-      delete next[GUEST_KEY];
-      next[username] = merged;
       return next;
     });
   }

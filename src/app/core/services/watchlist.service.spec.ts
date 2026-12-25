@@ -26,7 +26,17 @@ describe('WatchlistService', () => {
     localStorage.clear();
   });
 
-  it('adds and removes movies for a guest', () => {
+  it('does not allow guests to add or remove movies', () => {
+    watchlist.add(movie);
+
+    expect(watchlist.movies()).toEqual([]);
+    expect(localStorage.getItem('moviepedia.watchlists.v1')).toBeNull();
+  });
+
+  it('adds and removes movies for a logged-in user', async () => {
+    await auth.signup('alice', 'secret123');
+    await auth.login('alice', 'secret123');
+
     watchlist.add(movie);
     expect(watchlist.movies()).toEqual([movie]);
 
@@ -37,17 +47,19 @@ describe('WatchlistService', () => {
     expect(watchlist.movies()).toEqual([]);
   });
 
-  it('merges the guest watchlist into the user account after login', async () => {
+  it('keeps watchlists separate per user', async () => {
+    await auth.signup('alice', 'secret123');
+    await auth.signup('bob', 'secret456');
+
+    await auth.login('alice', 'secret123');
     watchlist.add(movie);
 
-    await auth.signup('alice', 'secret123');
+    auth.logout();
+    await auth.login('bob', 'secret456');
+    expect(watchlist.movies()).toEqual([]);
+
+    auth.logout();
     await auth.login('alice', 'secret123');
-    TestBed.tick();
-
     expect(watchlist.movies()).toEqual([movie]);
-    expect(watchlist.movies()).toHaveLength(1);
-
-    const stored = localStorage.getItem('moviepedia.watchlists.v1') ?? '';
-    expect(stored).not.toContain('__guest__');
   });
 });

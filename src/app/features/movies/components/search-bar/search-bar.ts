@@ -1,13 +1,13 @@
-import { ChangeDetectionStrategy, Component, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 
 @Component({
   selector: 'app-search-bar',
   templateUrl: './search-bar.html',
-  styleUrl: './search-bar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SearchBar {
   readonly keyword = model('');
+  readonly loading = input(false);
   readonly search = output<string>();
 
   protected onInput(event: Event): void {
@@ -16,6 +16,9 @@ export class SearchBar {
   }
 
   protected submit(): void {
+    if (this.loading()) {
+      return;
+    }
     this.search.emit(this.keyword());
   }
 }

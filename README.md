@@ -11,15 +11,21 @@ sanitized so that no API keys or credentials live in source control.
 ## Features
 
 - **Movie discovery** — search OMDb by title and browse poster, title, year, and type.
+- **Full movie details** — click anywhere on a result card to open a details dialog with the full
+  plot, ratings, cast, crew, awards, box office, and other data from OMDb's `i=<imdbID>&plot=full`
+  endpoint.
 - **Personal watchlist** — add movies, view them on your profile, and remove them at any time.
-  Movies saved while logged out are merged into your account when you log in.
+  Logging in is required to save movies; guests see a “Login to Add” prompt that takes them to
+  the login page.
 - **Demo authentication** — sign up, log in, log out, and delete your account. Accounts are stored
   locally in the browser, with passwords salted and hashed using PBKDF2 (Web Crypto) instead of
   plain text.
 - **Route protection** — authenticated users are redirected away from login/signup; guests are
   redirected away from the profile page.
-- **Responsive interface** — preserved styling from the original application, including a fixed
-  background and responsive movie grid.
+- **Modern glass UI** — glassmorphism panels, animated transitions, loading skeletons, inline
+  spinners, and disabled/guarded actions while requests are in flight.
+- **Dark and light modes** — switch color schemes from the toggle in the top toolbar; the
+  preference is saved in `localStorage`.
 - **Runtime configuration** — the OMDb API key is loaded from a git-ignored config file, never
   bundled into source or committed to git.
 
@@ -40,7 +46,7 @@ sanitized so that no API keys or credentials live in source control.
 - [TypeScript](https://www.typescriptlang.org/)
 - [RxJS](https://rxjs.dev/) + `HttpClient`
 - [Vitest](https://vitest.dev/) via the Angular unit-test builder
-- Global CSS with component-scoped styles
+- Single global stylesheet (`src/styles.css`) shared by all components
 - [OMDb API](https://www.omdbapi.com/) for movie data
 
 ## Project Structure
@@ -70,8 +76,7 @@ sanitized so that no API keys or credentials live in source control.
 │   │   │   └── components/header/   # Top navigation bar
 │   │   ├── app.config.ts            # Application providers
 │   │   ├── app.routes.ts            # Lazy-loaded routes and guards
-│   │   ├── app.ts / app.html
-│   │   └── app.css
+│   │   └── app.ts / app.html
 │   ├── index.html
 │   ├── main.ts
 │   └── styles.css                   # Global styles
@@ -141,14 +146,19 @@ npm run test:ci
 ## How It Works
 
 - **`MovieService`** reads the OMDb key from `ConfigService` and queries
-  `https://www.omdbapi.com/?s=<keyword>`. Results are mapped to the app's `Movie` model.
+  `https://www.omdbapi.com/?s=<keyword>` for search results and
+  `https://www.omdbapi.com/?i=<imdbID>&plot=full` for full movie details. Results are mapped to the
+  app's `Movie` and `MovieDetails` models.
 - **`AuthService`** keeps the current user in an Angular signal, restores the session from
   `localStorage`, and hashes passwords with PBKDF2 before saving demo accounts.
 - **`WatchlistService`** stores watchlists per username in `localStorage` and exposes the active
-  user's list as a computed signal. A guest list is merged into the account on login.
+  user's list as a computed signal. Guests have an empty watchlist and cannot add or remove
+  movies until they log in.
 - **Route guards** (`authGuard` and `guestGuard`) enforce access to `/profile` and the auth pages.
 - **Components** are standalone and lazy-loaded by route; feature pages coordinate search,
   authentication, and profile actions through injected services.
+- **`ThemeService`** applies `data-theme="dark"` or `data-theme="light"` to the document root and
+  persists the user's choice in `localStorage`. Dark mode is the default.
 
 ## Security & Sanitization Notes
 

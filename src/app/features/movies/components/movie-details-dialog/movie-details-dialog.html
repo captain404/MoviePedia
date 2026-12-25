@@ -1,0 +1,173 @@
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
+  <section
+    class="details-dialog glass-panel"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="movie().Title + ' details'"
+  >
+    <button
+      #closeButton
+      type="button"
+      class="modal-close"
+      aria-label="Close movie details"
+      (click)="close()"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M6 6l12 12M18 6 6 18" stroke-linecap="round" />
+      </svg>
+    </button>
+
+    <div class="details-layout">
+      <div class="details-poster">
+        <img [src]="posterUrl()" [alt]="movie().Title" (error)="onImageError($event)" />
+      </div>
+
+      <div class="details-content">
+        <div class="details-heading">
+          <span class="type-badge details-type">
+            {{ details()?.Type || movie().Type }}
+          </span>
+          <h2>{{ details()?.Title || movie().Title }}</h2>
+          <p class="details-meta">
+            {{ details()?.Year || movie().Year }}
+            @if (details()?.Rated && details()?.Rated !== 'N/A') {
+              <span> · {{ details()!.Rated }}</span>
+            }
+            @if (details()?.Runtime && details()?.Runtime !== 'N/A') {
+              <span> · {{ details()!.Runtime }}</span>
+            }
+          </p>
+        </div>
+
+        @if (isLoading()) {
+          <div class="details-loading" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            Loading full details...
+          </div>
+        } @else if (error()) {
+          <p class="error-message" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v5M12 16h.01" stroke-linecap="round" />
+            </svg>
+            <span>{{ error() }}</span>
+          </p>
+        } @else if (details(); as info) {
+          @if (info.Plot && info.Plot !== 'N/A') {
+            <p class="details-plot">{{ info.Plot }}</p>
+          }
+
+          @if (
+            (info.Ratings && info.Ratings.length > 0) ||
+            (info.imdbRating && info.imdbRating !== 'N/A') ||
+            (info.Metascore && info.Metascore !== 'N/A')
+          ) {
+            <div class="details-ratings">
+              @if (info.imdbRating && info.imdbRating !== 'N/A') {
+                <div class="rating-pill">
+                  <span>IMDb</span>
+                  <strong>{{ info.imdbRating }}</strong>
+                </div>
+              }
+              @for (rating of info.Ratings ?? []; track rating.Source) {
+                @if (rating.Source !== 'Internet Movie Database') {
+                  <div class="rating-pill">
+                    <span>{{ rating.Source }}</span>
+                    <strong>{{ rating.Value }}</strong>
+                  </div>
+                }
+              }
+              @if (info.Metascore && info.Metascore !== 'N/A') {
+                <div class="rating-pill">
+                  <span>Metascore</span>
+                  <strong>{{ info.Metascore }}</strong>
+                </div>
+              }
+            </div>
+          }
+
+          <dl class="details-grid">
+            @if (info.Genre && info.Genre !== 'N/A') {
+              <div>
+                <dt>Genre</dt>
+                <dd>{{ info.Genre }}</dd>
+              </div>
+            }
+            @if (info.Director && info.Director !== 'N/A') {
+              <div>
+                <dt>Director</dt>
+                <dd>{{ info.Director }}</dd>
+              </div>
+            }
+            @if (info.Writer && info.Writer !== 'N/A') {
+              <div>
+                <dt>Writer</dt>
+                <dd>{{ info.Writer }}</dd>
+              </div>
+            }
+            @if (info.Actors && info.Actors !== 'N/A') {
+              <div>
+                <dt>Cast</dt>
+                <dd>{{ info.Actors }}</dd>
+              </div>
+            }
+            @if (info.Released && info.Released !== 'N/A') {
+              <div>
+                <dt>Released</dt>
+                <dd>{{ info.Released }}</dd>
+              </div>
+            }
+            @if (info.Country && info.Country !== 'N/A') {
+              <div>
+                <dt>Country</dt>
+                <dd>{{ info.Country }}</dd>
+              </div>
+            }
+            @if (info.Language && info.Language !== 'N/A') {
+              <div>
+                <dt>Language</dt>
+                <dd>{{ info.Language }}</dd>
+              </div>
+            }
+            @if (info.Awards && info.Awards !== 'N/A') {
+              <div>
+                <dt>Awards</dt>
+                <dd>{{ info.Awards }}</dd>
+              </div>
+            }
+            @if (info.BoxOffice && info.BoxOffice !== 'N/A') {
+              <div>
+                <dt>Box Office</dt>
+                <dd>{{ info.BoxOffice }}</dd>
+              </div>
+            }
+            @if (info.Production && info.Production !== 'N/A') {
+              <div>
+                <dt>Production</dt>
+                <dd>{{ info.Production }}</dd>
+              </div>
+            }
+            @if (info.imdbVotes && info.imdbVotes !== 'N/A') {
+              <div>
+                <dt>IMDb Votes</dt>
+                <dd>{{ info.imdbVotes }}</dd>
+              </div>
+            }
+            @if (info.totalSeasons && info.totalSeasons !== 'N/A') {
+              <div>
+                <dt>Total Seasons</dt>
+                <dd>{{ info.totalSeasons }}</dd>
+              </div>
+            }
+            @if (info.imdbID) {
+              <div>
+                <dt>IMDb ID</dt>
+                <dd>{{ info.imdbID }}</dd>
+              </div>
+            }
+          </dl>
+        }
+      </div>
+    </div>
+  </section>
+</div>

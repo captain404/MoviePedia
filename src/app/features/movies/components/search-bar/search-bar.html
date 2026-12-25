@@ -1,11 +1,29 @@
 <div class="inputBox">
+  <span class="search-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+    </svg>
+  </span>
   <input
     type="text"
     [value]="keyword()"
+    [disabled]="loading()"
     (input)="onInput($event)"
     (keydown.enter)="submit()"
     placeholder="Search for movies..."
     aria-label="Search for movies"
   />
-  <button type="button" (click)="submit()">Search</button>
+  <button type="button" (click)="submit()" [disabled]="loading()">
+    @if (loading()) {
+      <span class="spinner spinner-sm" aria-hidden="true"></span>
+      Searching...
+    } @else {
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+      </svg>
+      Search
+    }
+  </button>
 </div>

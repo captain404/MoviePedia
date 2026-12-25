@@ -1,45 +1,74 @@
-<div class="profile-container container">
-  @if (currentUser(); as user) {
-    <h2>Profile</h2>
-    <div class="profile-details">
-      <p><strong>Username:</strong> {{ user.username }}</p>
+<div class="container page-enter">
+  <section class="profile-container glass-panel">
+    @if (currentUser(); as user) {
+      <div class="profile-header">
+        <div class="profile-avatar" aria-hidden="true">{{ initial(user.username) }}</div>
+        <div class="profile-identity">
+          <h2>{{ user.username }}</h2>
+          <p class="profile-subtitle">Your personal movie library</p>
+        </div>
+        <div class="profile-stat">
+          <strong>{{ movies().length }}</strong>
+          <span>{{ movies().length === 1 ? 'movie saved' : 'movies saved' }}</span>
+        </div>
+      </div>
 
-      <h3>My Movie List</h3>
-      @if (movies().length > 0) {
-        <div class="listed-movies-grid">
-          @for (movie of movies(); track movie.imdbID) {
-            <div class="listed-movie-item">
-              <img
-                class="listed-movie-poster"
-                [src]="posterUrl(movie)"
-                [alt]="movie.Title"
-                (error)="onImageError($event)"
-              />
-              <div class="listed-movie-details">
-                <h5 class="listed-movie-title">{{ movie.Title }} ({{ movie.Year }})</h5>
-              </div>
-              <button
-                type="button"
-                class="remove-from-list-btn"
-                (click)="removeFromList(movie.imdbID)"
-              >
-                Remove
-              </button>
-            </div>
+      <div class="profile-details">
+        <div class="section-heading">
+          <h3>My Movie List</h3>
+          @if (movies().length > 0) {
+            <span class="results-count">{{ movies().length }} saved</span>
           }
         </div>
-      } @else {
-        <p class="empty-list-message">Your movie list is empty. Add some movies!</p>
-      }
-    </div>
 
-    <div class="profile-actions">
-      <button type="button" class="auth-button logout-button" (click)="logout()">Logout</button>
-      <button type="button" class="auth-button delete-account-button" (click)="deleteAccount()">
-        Delete Account
-      </button>
-    </div>
-  } @else {
-    <p>Loading user profile or please log in.</p>
-  }
+        @if (movies().length > 0) {
+          <div class="listed-movies-grid">
+            @for (movie of movies(); track movie.imdbID) {
+              <div class="listed-movie-item">
+                <img
+                  class="listed-movie-poster"
+                  [src]="posterUrl(movie)"
+                  [alt]="movie.Title"
+                  loading="lazy"
+                  decoding="async"
+                  (error)="onImageError($event)"
+                />
+                <div class="listed-movie-details">
+                  <h5 class="listed-movie-title">{{ movie.Title }} ({{ movie.Year }})</h5>
+                </div>
+                <button
+                  type="button"
+                  class="remove-from-list-btn"
+                  (click)="removeFromList(movie.imdbID)"
+                >
+                  Remove
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state empty-state-compact">
+            <span class="empty-state-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M7 5v14M17 5v14M3 10h4M17 10h4M3 14h4M17 14h4" />
+              </svg>
+            </span>
+            <h3>Your movie list is empty</h3>
+            <p>Search for movies and add them to see them here.</p>
+            <a routerLink="/" class="text-link">Browse movies</a>
+          </div>
+        }
+      </div>
+
+      <div class="profile-actions">
+        <button type="button" class="auth-button logout-button" (click)="logout()">Logout</button>
+        <button type="button" class="auth-button delete-account-button" (click)="deleteAccount()">
+          Delete Account
+        </button>
+      </div>
+    } @else {
+      <p>Loading user profile or please log in.</p>
+    }
+  </section>
 </div>

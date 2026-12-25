@@ -1,15 +1,52 @@
-<div class="card">
-  <img [src]="posterUrl()" [alt]="movie().Title" (error)="onImageError($event)" />
-  <h2>{{ movie().Title }} ({{ movie().Year }})</h2>
-  <p>Type: {{ movie().Type }}</p>
+<article
+  class="card"
+  tabindex="0"
+  role="button"
+  [attr.aria-label]="'View details for ' + movie().Title + ' (' + movie().Year + ')'"
+  (click)="openDetails()"
+  (keydown)="onCardKeydown($event)"
+>
+  <div class="poster-wrap">
+    <img
+      [src]="posterUrl()"
+      [alt]="movie().Title"
+      loading="lazy"
+      decoding="async"
+      (error)="onImageError($event)"
+    />
+    <span class="type-badge">{{ movie().Type }}</span>
+  </div>
+  <div class="card-body">
+    <h2>{{ movie().Title }} ({{ movie().Year }})</h2>
+    <p class="card-meta">Type: {{ movie().Type }}</p>
 
-  <button
-    type="button"
-    class="add-to-list-btn"
-    [class.added]="isAdded()"
-    [disabled]="isAdded()"
-    (click)="addToMyList()"
-  >
-    {{ isAdded() ? 'Added to List' : 'Add to List' }}
-  </button>
-</div>
+    <button
+      type="button"
+      class="add-to-list-btn"
+      [class.added]="isAuthenticated() && isAdded()"
+      [class.login-prompt]="!isAuthenticated()"
+      [disabled]="isAuthenticated() && isAdded()"
+      [attr.title]="isAuthenticated() ? null : 'Log in to save movies to your watchlist'"
+      (click)="onAddClick($event)"
+      (keydown)="$event.stopPropagation()"
+    >
+      @if (!isAuthenticated()) {
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="5" y="11" width="14" height="10" rx="2" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" stroke-linecap="round" />
+        </svg>
+        Login to Add
+      } @else if (isAdded()) {
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Added to List
+      } @else {
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+        </svg>
+        Add to List
+      }
+    </button>
+  </div>
+</article>

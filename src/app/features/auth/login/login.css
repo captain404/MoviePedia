@@ -1,8 +1,0 @@
-:host {
-  display: block;
-}
-
-.auth-button:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}

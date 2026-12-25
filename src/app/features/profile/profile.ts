@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Movie } from '../../core/models/movie';
 import { AuthService } from '../../core/services/auth.service';
 import { WatchlistService } from '../../core/services/watchlist.service';
@@ -7,8 +7,8 @@ import { handlePosterError, resolvePosterUrl } from '../../core/utils/poster';
 
 @Component({
   selector: 'app-profile',
+  imports: [RouterLink],
   templateUrl: './profile.html',
-  styleUrl: './profile.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Profile {
@@ -18,6 +18,10 @@ export class Profile {
 
   protected readonly currentUser = this.auth.currentUser;
   protected readonly movies = this.watchlist.movies;
+
+  protected initial(username: string): string {
+    return username.charAt(0).toUpperCase();
+  }
 
   protected posterUrl(movie: Movie): string {
     return resolvePosterUrl(movie.Poster);
