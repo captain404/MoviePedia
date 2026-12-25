@@ -1,0 +1,49 @@
+<div class="auth-form-container">
+  <h2>Sign Up</h2>
+  @if (errorMessage()) {
+    <p class="error-message">{{ errorMessage() }}</p>
+  }
+  @if (successMessage()) {
+    <p class="success-message">{{ successMessage() }}</p>
+  }
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input
+        id="username"
+        type="text"
+        formControlName="username"
+        autocomplete="username"
+        required
+      />
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input
+        id="password"
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+        required
+      />
+    </div>
+    <div class="form-group">
+      <label for="confirmPassword">Confirm Password</label>
+      <input
+        id="confirmPassword"
+        type="password"
+        formControlName="confirmPassword"
+        autocomplete="new-password"
+        required
+      />
+    </div>
+    <button type="submit" class="auth-button" [disabled]="isSubmitting()">
+      {{ isSubmitting() ? 'Creating account...' : 'Sign Up' }}
+    </button>
+  </form>
+  <p class="auth-disclaimer">
+    Note: This is a demo. Accounts are stored only in this browser's local storage, and passwords
+    are salted and hashed before being saved. Do not use a real password.
+  </p>
+  <p class="switch-auth-link">Already have an account? <a routerLink="/login">Login</a></p>
+</div>

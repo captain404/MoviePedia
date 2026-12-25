@@ -1,0 +1,45 @@
+<div class="profile-container container">
+  @if (currentUser(); as user) {
+    <h2>Profile</h2>
+    <div class="profile-details">
+      <p><strong>Username:</strong> {{ user.username }}</p>
+
+      <h3>My Movie List</h3>
+      @if (movies().length > 0) {
+        <div class="listed-movies-grid">
+          @for (movie of movies(); track movie.imdbID) {
+            <div class="listed-movie-item">
+              <img
+                class="listed-movie-poster"
+                [src]="posterUrl(movie)"
+                [alt]="movie.Title"
+                (error)="onImageError($event)"
+              />
+              <div class="listed-movie-details">
+                <h5 class="listed-movie-title">{{ movie.Title }} ({{ movie.Year }})</h5>
+              </div>
+              <button
+                type="button"
+                class="remove-from-list-btn"
+                (click)="removeFromList(movie.imdbID)"
+              >
+                Remove
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="empty-list-message">Your movie list is empty. Add some movies!</p>
+      }
+    </div>
+
+    <div class="profile-actions">
+      <button type="button" class="auth-button logout-button" (click)="logout()">Logout</button>
+      <button type="button" class="auth-button delete-account-button" (click)="deleteAccount()">
+        Delete Account
+      </button>
+    </div>
+  } @else {
+    <p>Loading user profile or please log in.</p>
+  }
+</div>

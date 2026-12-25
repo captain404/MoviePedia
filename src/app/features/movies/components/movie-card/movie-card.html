@@ -1,0 +1,15 @@
+<div class="card">
+  <img [src]="posterUrl()" [alt]="movie().Title" (error)="onImageError($event)" />
+  <h2>{{ movie().Title }} ({{ movie().Year }})</h2>
+  <p>Type: {{ movie().Type }}</p>
+
+  <button
+    type="button"
+    class="add-to-list-btn"
+    [class.added]="isAdded()"
+    [disabled]="isAdded()"
+    (click)="addToMyList()"
+  >
+    {{ isAdded() ? 'Added to List' : 'Add to List' }}
+  </button>
+</div>

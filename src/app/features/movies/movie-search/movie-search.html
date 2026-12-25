@@ -1,0 +1,31 @@
+<div class="container">
+  <h1>MoviePedia</h1>
+  <p>
+    Explore a vast cinematic universe with our user-friendly movie search website. Discover, rate,
+    and find your favorite films effortlessly.
+  </p>
+
+  <app-search-bar
+    [keyword]="keyword()"
+    (keywordChange)="keyword.set($event)"
+    (search)="handleSearch($event)"
+  />
+
+  @if (isLoading()) {
+    <p>Loading movies...</p>
+  } @else if (error()) {
+    <div class="wrapper">
+      <p class="error-message">{{ error() }}</p>
+    </div>
+  } @else if (movies().length > 0) {
+    <app-movie-list [movies]="movies()" />
+  } @else if (hasSearched() && keyword()) {
+    <div class="wrapper">
+      <p>No movies found for "{{ keyword() }}". Try a different search.</p>
+    </div>
+  } @else {
+    <div class="wrapper">
+      <p>Search for movies to see results.</p>
+    </div>
+  }
+</div>

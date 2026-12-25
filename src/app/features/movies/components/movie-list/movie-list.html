@@ -1,0 +1,7 @@
+@if (movies().length > 0) {
+  <div class="wrapper">
+    @for (movie of movies(); track movie.imdbID) {
+      <app-movie-card [movie]="movie" />
+    }
+  </div>
+}

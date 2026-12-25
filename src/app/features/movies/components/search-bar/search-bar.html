@@ -1,0 +1,11 @@
+<div class="inputBox">
+  <input
+    type="text"
+    [value]="keyword()"
+    (input)="onInput($event)"
+    (keydown.enter)="submit()"
+    placeholder="Search for movies..."
+    aria-label="Search for movies"
+  />
+  <button type="button" (click)="submit()">Search</button>
+</div>
